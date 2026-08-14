@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mis Finanzas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --bg: #F6F4EE;
+    --card: #FFFFFF;
+    --ink: #23312E;
+    --ink-soft: #6B7570;
+    --line: #E4E0D6;
+    --ingreso: #2F6B4F;
+    --ingreso-bg: #E7F1EA;
+    --egreso: #A1442F;
+    --egreso-bg: #F7E9E3;
+    --variable: #8A6D1F;
+    --variable-bg: #F3EBD8;
+    --tarjeta: #6B4E71;
+    --tarjeta-bg: #EFE6F0;
+    --deuda: #3D5A73;
+    --deuda-bg: #E6EBEF;
+    --saldo-pos: #2F6B4F;
+    --saldo-neg: #A1442F;
+    --futura-bg: #F0EEE6;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 24px 16px 64px;
+  }
+
+  .wrap{ max-width: 780px; margin: 0 auto; }
+
+  header{ margin-bottom: 16px; }
+  header h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 28px;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  header p{
+    margin:0;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+
+  .mes-selector{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    width: fit-content;
+  }
+  .mes-selector button{
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .mes-selector button:hover{ background: var(--line); }
+  .mes-selector .mes-label{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 16px;
+    min-width: 150px;
+    text-align: center;
+  }
+  .mes-selector .hoy-btn{
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+    width: auto;
+    height: auto;
+    padding: 4px 6px;
+  }
+
+  .mes-nota{
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 0 0 16px 2px;
+  }
+
+  /* Tabs */
+  .tabs{
+    display:flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .tab-btn{
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    white-space: nowrap;
+  }
+  .tab-btn:hover{ color: var(--ink); }
+  .tab-btn.active{
+    color: var(--ink);
+    border-bottom: 2px solid var(--ink);
+  }
+  .tab-panel{ display: none; }
+  .tab-panel.active{ display: block; }
+
+  .summary{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .summary-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .summary-card .label{
+    font-size: 12px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .summary-card .value{
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .summary-card.ingreso .value{ color: var(--ingreso); }
+  .summary-card.egreso .value{ color: var(--egreso); }
+  .summary-card.saldo .value{ color: var(--saldo-pos); }
+  .summary-card.saldo.neg .value{ color: var(--saldo-neg); }
+
+  .barra-wrap{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .barra-wrap .barra-top{
+    display:flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+  .barra-track{
+    height: 14px;
+    background: var(--ingreso-bg);
+    border-radius: 7px;
+    overflow: hidden;
+    position: relative;
+  }
+  .barra-fill{
+    height: 100%;
+    background: var(--egreso);
+    border-radius: 7px 0 0 7px;
+    transition: width 0.3s ease;
+  }
+
+  .desglose{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .desglose h3{
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+  .desglose-fila{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    font-size: 14px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .desglose-fila:last-child{ border-bottom: none; }
+  .desglose-fila .tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .desglose-fila .dot{ width:8px; height:8px; border-radius:50%; }
+
+  section{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 18px 8px;
+    margin-bottom: 20px;
+  }
+  section h2{
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 2px;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+  }
+  section h2 .dot{
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .ingresos h2 .dot{ background: var(--ingreso); }
+  .egresos h2 .dot{ background: var(--egreso); }
+  .egresos.variables h2 .dot{ background: var(--variable); }
+  .tarjeta-section h2 .dot{ background: var(--tarjeta); }
+  .deudas-section h2 .dot{ background: var(--deuda); }
+
+  section .subtotal{
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+
+  .row{
+    display: grid;
+    grid-template-columns: 1fr 130px 32px;
+    gap: 8px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .row:last-of-type{ border-bottom: none; }
+  .row input[type="text"]{
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    color: var(--ink);
+    padding: 6px 4px;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+  }
+  .row input[type="text"]:hover, .row input[type="text"]:focus{
+    background: var(--bg);
+    outline: none;
+  }
+  .row .monto-wrap{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    background: var(--bg);
+    border-radius: 6px;
+    padding: 2px 6px;
+  }
+  .row .monto-wrap span{ font-size: 13px; color: var(--ink-soft); }
+  .row input[type="number"]{
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    width: 100%;
+    color: var(--ink);
+    padding: 6px 2px;
+    font-family: 'Inter', sans-serif;
+    text-align: right;
+  }
+  .row input[type="number"]:focus{ outline: none; }
+  .row button.del{
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 16px;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+  }
+  .row button.del:hover{ background: var(--egreso-bg); color: var(--egreso); }
+
+  .add-btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px dashed var(--line);
+    color: var(--ink-soft);
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 12px 0 14px;
+    font-family: 'Inter', sans-serif;
+  }
+  .add-btn:hover{ background: var(--bg); color: var(--ink); }
+
+  .save-hint{
+    text-align:center;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    min-height: 16px;
+  }
+
+  .backup-bar{
+    display:flex;
+    justify-content:center;
+    gap: 10px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .backup-btn{
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+  .backup-btn:hover{ background: var(--bg); color: var(--ink); }
+
+  /* --- Compra / deuda cards (tarjeta y deudas comparten estilo) --- */
+  .compra-card{
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .compra-card.saldada{ opacity: 0.55; }
+  .compra-card.futura{ background: var(--futura-bg); }
+  .compra-top{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .compra-top input[type="text"]{
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+    padding: 4px 4px;
+    border-radius: 6px;
+  }
+  .compra-top input[type="text"]:hover, .compra-top input[type="text"]:focus{
+    background: var(--card); outline: none;
+  }
+  .badge{
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .badge.activa{ background: var(--tarjeta-bg); color: var(--tarjeta); }
+  .badge.activa.deuda-badge{ background: var(--deuda-bg); color: var(--deuda); }
+  .badge.saldada{ background: var(--ingreso-bg); color: var(--ingreso); }
+  .badge.futura{ background: var(--line); color: var(--ink-soft); }
+
+  .compra-top button.del{
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 16px;
+    cursor: pointer;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .compra-top button.del:hover{ background: var(--egreso-bg); color: var(--egreso); }
+
+  .compra-campos{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .campo{
+    display:flex;
+    flex-direction:column;
+    gap: 3px;
+  }
+  .campo label{
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .campo .input-box{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 8px;
+  }
+  .campo .input-box span{ font-size: 13px; color: var(--ink-soft); }
+  .campo input{
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    width: 100%;
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+  }
+  .campo input:focus{ outline: none; }
+  .campo input[type="month"]{ font-size: 13px; }
+
+  .compra-resumen{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    font-size: 13px;
+    color: var(--ink-soft);
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+  .compra-resumen strong{ color: var(--ink); font-weight: 500; }
+  .compra-resumen .resumen-izq{ display:flex; gap: 14px; flex-wrap: wrap; }
+  .compra-nota{
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: -4px 0 14px 2px;
+  }
+
+  @media (max-width: 480px){
+    .summary{ grid-template-columns: 1fr; }
+    .row{ grid-template-columns: 1fr 100px 28px; }
+    .compra-campos{ grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Mis finanzas</h1>
+    <p>Controlá tus ingresos, gastos, tarjeta y deudas mes a mes</p>
+  </header>
+
+  <div class="mes-selector">
+    <button onclick="cambiarMes(-1)" aria-label="Mes anterior">&larr;</button>
+    <div class="mes-label" id="mes-label"></div>
+    <button onclick="cambiarMes(1)" aria-label="Mes siguiente">&rarr;</button>
+    <button class="hoy-btn" onclick="irAHoy()">hoy</button>
+  </div>
+  <p class="mes-nota">Cada mes es un registro propio: si cambiás un monto acá, no se modifica en otros meses.</p>
+
+  <div class="tabs">
+    <button class="tab-btn" data-tab="resumen" onclick="irATab('resumen')">Resumen</button>
+    <button class="tab-btn" data-tab="ingresos" onclick="irATab('ingresos')">Ingresos</button>
+    <button class="tab-btn" data-tab="gastos" onclick="irATab('gastos')">Gastos</button>
+    <button class="tab-btn" data-tab="tarjeta" onclick="irATab('tarjeta')">Tarjeta</button>
+    <button class="tab-btn" data-tab="deudas" onclick="irATab('deudas')">Deudas</button>
+  </div>
+
+  <!-- RESUMEN -->
+  <div class="tab-panel" id="panel-resumen">
+    <div class="summary">
+      <div class="summary-card ingreso">
+        <div class="label">Ingresos</div>
+        <div class="value" id="total-ingresos">$0</div>
+      </div>
+      <div class="summary-card egreso">
+        <div class="label">Egresos</div>
+        <div class="value" id="total-egresos">$0</div>
+      </div>
+      <div class="summary-card saldo" id="saldo-card">
+        <div class="label">Te queda</div>
+        <div class="value" id="saldo">$0</div>
+      </div>
+    </div>
+
+    <div class="barra-wrap">
+      <div class="barra-top">
+        <span>Comprometido del ingreso</span>
+        <span id="porcentaje-usado">0%</span>
+      </div>
+      <div class="barra-track">
+        <div class="barra-fill" id="barra-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="desglose">
+      <h3>Desglose del mes</h3>
+      <div class="desglose-fila">
+        <span class="tag"><span class="dot" style="background:var(--ingreso)"></span>Ingresos</span>
+        <strong id="desglose-ingresos">$0</strong>
+      </div>
+      <div class="desglose-fila">
+        <span class="tag"><span class="dot" style="background:var(--egreso)"></span>Gastos fijos</span>
+        <strong id="desglose-fijos">$0</strong>
+      </div>
+      <div class="desglose-fila">
+        <span class="tag"><span class="dot" style="background:var(--variable)"></span>Gastos variables</span>
+        <strong id="desglose-variables">$0</strong>
+      </div>
+      <div class="desglose-fila">
+        <span class="tag"><span class="dot" style="background:var(--tarjeta)"></span>Tarjeta</span>
+        <strong id="desglose-tarjeta">$0</strong>
+      </div>
+      <div class="desglose-fila">
+        <span class="tag"><span class="dot" style="background:var(--deuda)"></span>Deudas</span>
+        <strong id="desglose-deudas">$0</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- INGRESOS -->
+  <div class="tab-panel" id="panel-ingresos">
+    <section class="ingresos">
+      <h2><span class="dot"></span>Ingresos</h2>
+      <div class="subtotal" id="ingresos-subtotal">0 conceptos</div>
+      <div id="lista-ingresos"></div>
+      <button class="add-btn" onclick="agregarFila()">+ Agregar ingreso</button>
+    </section>
+  </div>
+
+  <!-- GASTOS -->
+  <div class="tab-panel" id="panel-gastos">
+    <section class="egresos">
+      <h2><span class="dot"></span>Gastos fijos</h2>
+      <div class="subtotal" id="fijos-subtotal">0 conceptos</div>
+      <div id="lista-fijos"></div>
+      <button class="add-btn" onclick="agregarGasto('fijo')">+ Agregar gasto fijo</button>
+    </section>
+
+    <section class="egresos variables">
+      <h2><span class="dot"></span>Gastos variables</h2>
+      <div class="subtotal" id="variables-subtotal">0 conceptos</div>
+      <div id="lista-variables"></div>
+      <button class="add-btn" onclick="agregarGasto('variable')">+ Agregar gasto variable</button>
+    </section>
+  </div>
+
+  <!-- TARJETA -->
+  <div class="tab-panel" id="panel-tarjeta">
+    <section class="tarjeta-section">
+      <h2><span class="dot"></span>Tarjeta</h2>
+      <div class="subtotal" id="tarjeta-subtotal">0 compras activas este mes</div>
+      <p class="compra-nota">Las compras en cuotas son las mismas para todos los meses: se descuentan solas a medida que avanzan las cuotas.</p>
+      <div id="lista-tarjeta"></div>
+      <button class="add-btn" onclick="agregarTarjeta()">+ Agregar compra en cuotas</button>
+    </section>
+  </div>
+
+  <!-- DEUDAS -->
+  <div class="tab-panel" id="panel-deudas">
+    <section class="deudas-section">
+      <h2><span class="dot"></span>Deudas</h2>
+      <div class="subtotal" id="deudas-subtotal">0 deudas activas este mes</div>
+      <p class="compra-nota">Funciona igual que la tarjeta: cargá el monto total que debés y en cuántas cuotas la vas a pagar, y se va descontando sola cada mes.</p>
+      <div id="lista-deudas"></div>
+      <button class="add-btn" onclick="agregarDeuda()">+ Agregar deuda</button>
+    </section>
+  </div>
+
+  <div class="save-hint" id="save-hint"></div>
+
+  <div class="backup-bar">
+    <button class="backup-btn" onclick="descargarBackup()">Descargar copia de seguridad</button>
+    <label class="backup-btn" for="restaurar-input">Restaurar copia de seguridad</label>
+    <input type="file" id="restaurar-input" accept="application/json" style="display:none">
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ======= CONFIGURACIÓN DE FIREBASE =======
+// Reemplazá cada valor de acá abajo por los que te da tu propio proyecto de Firebase.
+// Instrucciones completas: buscá "Firebase" en la guía que te dio Claude.
+const firebaseConfig = {
+  apiKey: "PEGA_TU_apiKey_ACA",
+  authDomain: "PEGA_TU_authDomain_ACA",
+  projectId: "PEGA_TU_projectId_ACA",
+  storageBucket: "PEGA_TU_storageBucket_ACA",
+  messagingSenderId: "PEGA_TU_messagingSenderId_ACA",
+  appId: "PEGA_TU_appId_ACA"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const docRef = db.collection('finanzas').doc('mis-datos');
+// ==========================================
+
+let data = {
+  registrosPorMes: {},
+  tarjeta: [],
+  deudas: [],
+  mesSeleccionado: null
+};
+
+let currentTab = 'resumen';
+const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+function mesHoyStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+
+function genId(prefix){
+  return prefix + '_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+}
+
+function formatoMoneda(n){
+  n = Number(n) || 0;
+  return '$' + Math.round(n).toLocaleString('es-AR', { maximumFractionDigits: 0 });
+}
+
+function mesesEntre(inicioStr, finStr){
+  const [ay, am] = inicioStr.split('-').map(Number);
+  const [by, bm] = finStr.split('-').map(Number);
+  return (by - ay) * 12 + (bm - am);
+}
+
+function etiquetaMes(mesStr){
+  const [y, m] = mesStr.split('-').map(Number);
+  return meses[m-1] + ' ' + y;
+}
+
+function plantillaIngresosDefault(){
+  return [
+    { id: 'i1', nombre: 'Sueldo', monto: 0 },
+    { id: 'i2', nombre: 'Cuota aire', monto: 0 },
+    { id: 'i3', nombre: 'Cuota cama + respaldo', monto: 0 },
+    { id: 'i4', nombre: 'Cuota ropero', monto: 0 }
+  ];
+}
+
+function plantillaEgresosDefault(){
+  return [
+    { id: 'e1', nombre: 'Alquiler + expensas', monto: 0, tipo: 'fijo' },
+    { id: 'e2', nombre: 'Préstamo Andrés', monto: 0, tipo: 'fijo' },
+    { id: 'e3', nombre: 'Préstamo papá', monto: 0, tipo: 'fijo' },
+    { id: 'e4', nombre: 'Pago muebles depto', monto: 0, tipo: 'fijo' },
+    { id: 'e5', nombre: 'Internet', monto: 0, tipo: 'fijo' },
+    { id: 'e6', nombre: 'Seguro auto', monto: 0, tipo: 'fijo' },
+    { id: 'e7', nombre: 'Seguro moto', monto: 0, tipo: 'fijo' },
+    { id: 'e8', nombre: 'Línea móvil', monto: 0, tipo: 'fijo' },
+    { id: 'e9', nombre: 'Netflix', monto: 0, tipo: 'fijo' },
+    { id: 'e10', nombre: 'Apple', monto: 0, tipo: 'fijo' },
+    { id: 'e11', nombre: 'Google', monto: 0, tipo: 'fijo' }
+  ];
+}
+
+// Garantiza que exista un registro independiente para el mes dado.
+// Si no existe, lo crea copiando el mes activo (o el más cercano existente) como punto de partida.
+function asegurarRegistro(mes){
+  if(data.registrosPorMes[mes]) return;
+  let fuente = null;
+  if(data.mesSeleccionado && data.registrosPorMes[data.mesSeleccionado]){
+    fuente = data.registrosPorMes[data.mesSeleccionado];
+  } else {
+    const keys = Object.keys(data.registrosPorMes).sort();
+    if(keys.length){
+      const anteriores = keys.filter(k => k < mes);
+      fuente = anteriores.length ? data.registrosPorMes[anteriores[anteriores.length - 1]] : data.registrosPorMes[keys[0]];
+    }
+  }
+  if(fuente){
+    data.registrosPorMes[mes] = {
+      ingresos: fuente.ingresos.map(i => ({ ...i })),
+      egresos: fuente.egresos.map(e => ({ ...e }))
+    };
+  } else {
+    data.registrosPorMes[mes] = {
+      ingresos: plantillaIngresosDefault(),
+      egresos: plantillaEgresosDefault()
+    };
+  }
+}
+
+function registroActual(){
+  asegurarRegistro(data.mesSeleccionado);
+  return data.registrosPorMes[data.mesSeleccionado];
+}
+
+function irATab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+}
+
+let guardarTimeout = null;
+function guardarDatos(){
+  clearTimeout(guardarTimeout);
+  const hint = document.getElementById('save-hint');
+  hint.textContent = 'Guardando...';
+  guardarTimeout = setTimeout(async () => {
+    try{
+      await docRef.set(data);
+      hint.textContent = 'Guardado';
+      setTimeout(() => { if(hint.textContent === 'Guardado') hint.textContent = ''; }, 1500);
+    }catch(err){
+      hint.textContent = 'No se pudo guardar (revisá tu conexión o la configuración de Firebase)';
+      console.error('Error guardando', err);
+    }
+  }, 400);
+}
+
+async function cargarDatos(){
+  try{
+    const doc = await docRef.get();
+    if(doc.exists){
+      const parsed = doc.data();
+      if(parsed.registrosPorMes){
+        // formato nuevo
+        data = parsed;
+        if(!data.tarjeta) data.tarjeta = [];
+        if(!data.deudas) data.deudas = [];
+      } else if(parsed.ingresos && parsed.egresos){
+        // migración desde formato viejo (un solo listado global)
+        const mesBase = parsed.mesSeleccionado || mesHoyStr();
+        data = {
+          registrosPorMes: {
+            [mesBase]: { ingresos: parsed.ingresos, egresos: parsed.egresos }
+          },
+          tarjeta: parsed.tarjeta || [],
+          deudas: [],
+          mesSeleccionado: mesBase
+        };
+      }
+    }
+  }catch(err){
+    console.log('No se pudo conectar a la base de datos, se usan los valores iniciales.', err);
+  }
+  if(!data.mesSeleccionado){ data.mesSeleccionado = mesHoyStr(); }
+  if(!data.deudas){ data.deudas = []; }
+  asegurarRegistro(data.mesSeleccionado);
+  registroActual().egresos.forEach(e => { if(!e.tipo) e.tipo = 'fijo'; });
+  data.tarjeta.forEach(t => {
+    if(!t.mesInicio) t.mesInicio = mesHoyStr();
+    if(!t.cuotasTotales) t.cuotasTotales = 1;
+  });
+  data.deudas.forEach(d => {
+    if(!d.mesInicio) d.mesInicio = mesHoyStr();
+    if(!d.cuotasTotales) d.cuotasTotales = 1;
+  });
+  irATab('resumen');
+  render();
+}
+
+function cambiarMes(delta){
+  const [y, m] = data.mesSeleccionado.split('-').map(Number);
+  const d = new Date(y, (m-1) + delta, 1);
+  const nuevoMes = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+  asegurarRegistro(nuevoMes);
+  data.mesSeleccionado = nuevoMes;
+  render();
+  guardarDatos();
+}
+
+function irAHoy(){
+  const hoy = mesHoyStr();
+  asegurarRegistro(hoy);
+  data.mesSeleccionado = hoy;
+  render();
+  guardarDatos();
+}
+
+function agregarFila(){
+  registroActual().ingresos.push({ id: genId('i'), nombre: '', monto: 0 });
+  render();
+  guardarDatos();
+}
+
+function eliminarFila(id){
+  const reg = registroActual();
+  reg.ingresos = reg.ingresos.filter(item => item.id !== id);
+  render();
+  guardarDatos();
+}
+
+function actualizarFila(id, campo, valor){
+  const item = registroActual().ingresos.find(i => i.id === id);
+  if(!item) return;
+  item[campo] = campo === 'monto' ? (Number(valor) || 0) : valor;
+  render();
+  guardarDatos();
+}
+
+function agregarGasto(tipoGasto){
+  registroActual().egresos.push({ id: genId('e'), nombre: '', monto: 0, tipo: tipoGasto });
+  render();
+  guardarDatos();
+}
+
+function eliminarGasto(id){
+  const reg = registroActual();
+  reg.egresos = reg.egresos.filter(item => item.id !== id);
+  render();
+  guardarDatos();
+}
+
+function actualizarGasto(id, campo, valor){
+  const item = registroActual().egresos.find(i => i.id === id);
+  if(!item) return;
+  item[campo] = campo === 'monto' ? (Number(valor) || 0) : valor;
+  render();
+  guardarDatos();
+}
+
+function agregarTarjeta(){
+  data.tarjeta.push({ id: genId('t'), nombre: '', monto: 0, cuotasTotales: 1, mesInicio: data.mesSeleccionado });
+  render();
+  guardarDatos();
+}
+
+function eliminarTarjeta(id){
+  data.tarjeta = data.tarjeta.filter(item => item.id !== id);
+  render();
+  guardarDatos();
+}
+
+function actualizarTarjeta(id, campo, valor){
+  const item = data.tarjeta.find(i => i.id === id);
+  if(!item) return;
+  if(campo === 'nombre' || campo === 'mesInicio') item[campo] = valor;
+  else item[campo] = Math.max(0, Number(valor) || 0);
+  render();
+  guardarDatos();
+}
+
+function agregarDeuda(){
+  data.deudas.push({ id: genId('d'), nombre: '', monto: 0, cuotasTotales: 1, mesInicio: data.mesSeleccionado });
+  render();
+  guardarDatos();
+}
+
+function eliminarDeuda(id){
+  data.deudas = data.deudas.filter(item => item.id !== id);
+  render();
+  guardarDatos();
+}
+
+function actualizarDeuda(id, campo, valor){
+  const item = data.deudas.find(i => i.id === id);
+  if(!item) return;
+  if(campo === 'nombre' || campo === 'mesInicio') item[campo] = valor;
+  else item[campo] = Math.max(0, Number(valor) || 0);
+  render();
+  guardarDatos();
+}
+
+// Funciona igual para compras de tarjeta y para deudas: monto total dividido en cuotas,
+// que se van descontando mes a mes desde el mesInicio.
+function estadoCuota(item){
+  const valorCuota = item.cuotasTotales > 0 ? item.monto / item.cuotasTotales : 0;
+  const indice = mesesEntre(item.mesInicio, data.mesSeleccionado) + 1;
+  let estado, cuotasRestantes, montoRestante, contribuyeEsteMes;
+  if(indice < 1){
+    estado = 'futura';
+    cuotasRestantes = item.cuotasTotales;
+    montoRestante = item.monto;
+    contribuyeEsteMes = 0;
+  } else if(indice <= item.cuotasTotales){
+    estado = 'activa';
+    cuotasRestantes = item.cuotasTotales - indice + 1;
+    montoRestante = cuotasRestantes * valorCuota;
+    contribuyeEsteMes = valorCuota;
+  } else {
+    estado = 'saldada';
+    cuotasRestantes = 0;
+    montoRestante = 0;
+    contribuyeEsteMes = 0;
+  }
+  return { valorCuota, indice, estado, cuotasRestantes, montoRestante, contribuyeEsteMes };
+}
+
+function calcularTotales(){
+  const reg = registroActual();
+  const totalIngresos = reg.ingresos.reduce((s, i) => s + (Number(i.monto) || 0), 0);
+  const totalFijos = reg.egresos.filter(e => e.tipo === 'fijo').reduce((s, i) => s + (Number(i.monto) || 0), 0);
+  const totalVariables = reg.egresos.filter(e => e.tipo === 'variable').reduce((s, i) => s + (Number(i.monto) || 0), 0);
+  const totalTarjeta = data.tarjeta.reduce((s, t) => s + estadoCuota(t).contribuyeEsteMes, 0);
+  const totalDeudas = data.deudas.reduce((s, d) => s + estadoCuota(d).contribuyeEsteMes, 0);
+  const totalEgresos = totalFijos + totalVariables + totalTarjeta + totalDeudas;
+  const saldo = totalIngresos - totalEgresos;
+  return { totalIngresos, totalFijos, totalVariables, totalTarjeta, totalDeudas, totalEgresos, saldo };
+}
+
+function crearFilaGasto(item){
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = `
+    <input type="text" placeholder="Concepto" value="${escapeHtml(item.nombre)}" data-id="${item.id}" data-campo="nombre">
+    <div class="monto-wrap"><span>$</span><input type="number" min="0" value="${item.monto}" data-id="${item.id}" data-campo="monto"></div>
+    <button class="del" data-id="${item.id}" title="Eliminar"><i>&times;</i></button>
+  `;
+  return row;
+}
+
+function crearTarjetaCard(item, esDeuda){
+  const info = estadoCuota(item);
+  const card = document.createElement('div');
+  card.className = 'compra-card' + (info.estado === 'saldada' ? ' saldada' : '') + (info.estado === 'futura' ? ' futura' : '');
+  const badgeClase = info.estado === 'activa' ? ('activa' + (esDeuda ? ' deuda-badge' : '')) : info.estado;
+  const badgeTexto = info.estado === 'activa' ? 'Activa' : info.estado === 'saldada' ? 'Saldada' : 'Empieza ' + etiquetaMes(item.mesInicio);
+  card.innerHTML = `
+    <div class="compra-top">
+      <input type="text" placeholder="${esDeuda ? 'Nombre de la deuda' : 'Nombre de la compra'}" value="${escapeHtml(item.nombre)}" data-id="${item.id}" data-campo="nombre">
+      <span class="badge ${badgeClase}">${badgeTexto}</span>
+      <button class="del" data-id="${item.id}" title="Eliminar"><i>&times;</i></button>
+    </div>
+    <div class="compra-campos">
+      <div class="campo">
+        <label>Monto total</label>
+        <div class="input-box"><span>$</span><input type="number" min="0" value="${item.monto}" data-id="${item.id}" data-campo="monto"></div>
+      </div>
+      <div class="campo">
+        <label>Cuotas totales</label>
+        <div class="input-box"><input type="number" min="1" value="${item.cuotasTotales}" data-id="${item.id}" data-campo="cuotasTotales"></div>
+      </div>
+      <div class="campo">
+        <label>Primera cuota</label>
+        <div class="input-box"><input type="month" value="${item.mesInicio}" data-id="${item.id}" data-campo="mesInicio"></div>
+      </div>
+    </div>
+    <div class="compra-resumen">
+      <div class="resumen-izq">
+        <span>Cuota: <strong>${formatoMoneda(info.valorCuota)}</strong></span>
+        <span>Restan: <strong>${info.cuotasRestantes} de ${item.cuotasTotales}</strong></span>
+      </div>
+      <span>Saldo pendiente: <strong>${formatoMoneda(info.montoRestante)}</strong></span>
+    </div>
+  `;
+  return card;
+}
+
+function render(){
+  const reg = registroActual();
+  document.getElementById('mes-label').textContent = etiquetaMes(data.mesSeleccionado);
+
+  // Ingresos
+  const listaIngresos = document.getElementById('lista-ingresos');
+  listaIngresos.innerHTML = '';
+  reg.ingresos.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `
+      <input type="text" placeholder="Concepto" value="${escapeHtml(item.nombre)}" data-id="${item.id}" data-campo="nombre">
+      <div class="monto-wrap"><span>$</span><input type="number" min="0" value="${item.monto}" data-id="${item.id}" data-campo="monto"></div>
+      <button class="del" data-id="${item.id}" title="Eliminar"><i>&times;</i></button>
+    `;
+    listaIngresos.appendChild(row);
+  });
+
+  // Gastos fijos y variables
+  const listaFijos = document.getElementById('lista-fijos');
+  listaFijos.innerHTML = '';
+  const fijos = reg.egresos.filter(e => e.tipo === 'fijo');
+  fijos.forEach(item => listaFijos.appendChild(crearFilaGasto(item)));
+
+  const listaVariables = document.getElementById('lista-variables');
+  listaVariables.innerHTML = '';
+  const variables = reg.egresos.filter(e => e.tipo === 'variable');
+  variables.forEach(item => listaVariables.appendChild(crearFilaGasto(item)));
+
+  document.querySelectorAll('#lista-fijos input, #lista-variables input').forEach(input => {
+    input.addEventListener('change', (e) => {
+      actualizarGasto(e.target.dataset.id, e.target.dataset.campo, e.target.value);
+    });
+  });
+  document.querySelectorAll('#lista-fijos button.del, #lista-variables button.del').forEach(btn => {
+    btn.addEventListener('click', () => eliminarGasto(btn.dataset.id));
+  });
+
+  // Tarjeta
+  const listaTarjeta = document.getElementById('lista-tarjeta');
+  listaTarjeta.innerHTML = '';
+  data.tarjeta.forEach(item => listaTarjeta.appendChild(crearTarjetaCard(item, false)));
+
+  // Deudas
+  const listaDeudas = document.getElementById('lista-deudas');
+  listaDeudas.innerHTML = '';
+  data.deudas.forEach(item => listaDeudas.appendChild(crearTarjetaCard(item, true)));
+
+  document.querySelectorAll('#lista-ingresos input').forEach(input => {
+    input.addEventListener('change', (e) => {
+      actualizarFila(e.target.dataset.id, e.target.dataset.campo, e.target.value);
+    });
+  });
+  document.querySelectorAll('#lista-ingresos button.del').forEach(btn => {
+    btn.addEventListener('click', () => eliminarFila(btn.dataset.id));
+  });
+
+  document.querySelectorAll('#lista-tarjeta .compra-top input, #lista-tarjeta .compra-campos input').forEach(input => {
+    input.addEventListener('change', (e) => {
+      actualizarTarjeta(e.target.dataset.id, e.target.dataset.campo, e.target.value);
+    });
+  });
+  document.querySelectorAll('#lista-tarjeta .compra-top button.del').forEach(btn => {
+    btn.addEventListener('click', () => eliminarTarjeta(btn.dataset.id));
+  });
+
+  document.querySelectorAll('#lista-deudas .compra-top input, #lista-deudas .compra-campos input').forEach(input => {
+    input.addEventListener('change', (e) => {
+      actualizarDeuda(e.target.dataset.id, e.target.dataset.campo, e.target.value);
+    });
+  });
+  document.querySelectorAll('#lista-deudas .compra-top button.del').forEach(btn => {
+    btn.addEventListener('click', () => eliminarDeuda(btn.dataset.id));
+  });
+
+  document.getElementById('ingresos-subtotal').textContent = reg.ingresos.length + (reg.ingresos.length === 1 ? ' concepto' : ' conceptos');
+  document.getElementById('fijos-subtotal').textContent = fijos.length + (fijos.length === 1 ? ' concepto' : ' conceptos');
+  document.getElementById('variables-subtotal').textContent = variables.length + (variables.length === 1 ? ' concepto' : ' conceptos');
+  const activas = data.tarjeta.filter(t => estadoCuota(t).estado === 'activa').length;
+  document.getElementById('tarjeta-subtotal').textContent = activas + (activas === 1 ? ' compra activa este mes' : ' compras activas este mes');
+  const deudasActivas = data.deudas.filter(d => estadoCuota(d).estado === 'activa').length;
+  document.getElementById('deudas-subtotal').textContent = deudasActivas + (deudasActivas === 1 ? ' deuda activa este mes' : ' deudas activas este mes');
+
+  const totales = calcularTotales();
+  document.getElementById('total-ingresos').textContent = formatoMoneda(totales.totalIngresos);
+  document.getElementById('total-egresos').textContent = formatoMoneda(totales.totalEgresos);
+  document.getElementById('saldo').textContent = formatoMoneda(totales.saldo);
+  const saldoCard = document.getElementById('saldo-card');
+  if(totales.saldo < 0){ saldoCard.classList.add('neg'); } else { saldoCard.classList.remove('neg'); }
+
+  document.getElementById('desglose-ingresos').textContent = formatoMoneda(totales.totalIngresos);
+  document.getElementById('desglose-fijos').textContent = formatoMoneda(totales.totalFijos);
+  document.getElementById('desglose-variables').textContent = formatoMoneda(totales.totalVariables);
+  document.getElementById('desglose-tarjeta').textContent = formatoMoneda(totales.totalTarjeta);
+  document.getElementById('desglose-deudas').textContent = formatoMoneda(totales.totalDeudas);
+
+  const porcentaje = totales.totalIngresos > 0 ? Math.min(100, Math.round((totales.totalEgresos / totales.totalIngresos) * 100)) : 0;
+  document.getElementById('porcentaje-usado').textContent = porcentaje + '%';
+  document.getElementById('barra-fill').style.width = porcentaje + '%';
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+function descargarBackup(){
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mis-finanzas-backup-' + mesHoyStr() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function restaurarBackup(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try{
+      const parsed = JSON.parse(e.target.result);
+      if(parsed.registrosPorMes){
+        data = parsed;
+        if(!data.tarjeta) data.tarjeta = [];
+        if(!data.deudas) data.deudas = [];
+        if(!data.mesSeleccionado) data.mesSeleccionado = mesHoyStr();
+        render();
+        guardarDatos();
+        alert('Copia restaurada correctamente.');
+      } else {
+        alert('El archivo no tiene el formato esperado.');
+      }
+    }catch(err){
+      alert('No se pudo leer el archivo.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+document.getElementById('restaurar-input').addEventListener('change', restaurarBackup);
+
+cargarDatos();
+</script>
+
+</body>
+</html>
